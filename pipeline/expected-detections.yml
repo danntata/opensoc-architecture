@@ -1,0 +1,12 @@
+# Detections the attack scenario MUST produce. CI fails if any is missing.
+- {rule: 100105, min_level: 10, what: "Port scan (Zeek frequency correlation)"}
+- {rule: 100106, min_level: 8, what: "Path traversal (Zeek HTTP)"}
+- {rule: 100107, min_level: 8, what: "sqlmap user-agent (Zeek HTTP)"}
+- {rule: 100103, min_level: 12, what: "C2 domain resolved (Zeek DNS + TI list)"}
+- {rule: 100101, min_level: 10, what: "C2 beacon to malicious IP (Zeek conn + TI list)"}
+- {rule: 100110, min_level: 10, what: "Curated Suricata signature"}
+- {rule: 100111, min_level: 12, what: "Suricata C2 signature escalated"}
+- {rule: 100121, min_level: 8, what: "Failed SSH from malicious IP"}
+- {rule: 100120, min_level: 13, what: "SUCCESSFUL SSH login from malicious IP"}
+# Negative control: a normal admin login must NOT be flagged as malicious.
+- {rule: 100120, absent_for_srcip: "10.10.0.10", what: "No false positive on internal login"}

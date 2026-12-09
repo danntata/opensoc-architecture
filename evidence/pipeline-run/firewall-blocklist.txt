@@ -1,0 +1,1 @@
+203.0.113.66  # MISP: DEMO-SPIDER C2 infrastructure (fictional training data) (ttl 24h)

@@ -1,0 +1,26 @@
+[
+  {
+    "case_id": 1,
+    "case_name": "[DEMO-SPIDER] Malicious activity from 203.0.113.66",
+    "case_description": "Automated case from OpenSOC playbook. Actor IP 203.0.113.66 matched MISP intel.\nThreat actor(s): DEMO-SPIDER\nContainment: 203.0.113.66 blocked at perimeter for 24h.\nCorrelated alerts (12):\n  - 100101 (L10): Zeek: host 10.10.30.22 connected to known malicious IP 203.0.113.66:443\n  - 100102 (L10): Zeek: inbound session from known malicious IP 203.0.113.66 to 10.10.20.15:80\n  - 100103 (L12): Zeek: 10.10.30.22 resolved known C2 domain update.evil-c2.example\n  - 100105 (L10): Zeek: port scan, 15+ rejected connections from 203.0.113.66 within 60s\n  - 100110 (L10): Suricata (OpenSOC): OPENSOC RECON Possible SYN port scan [203.0.113.66 -> 10.10.20.15]\n  - 100110 (L10): Suricata (OpenSOC): OPENSOC WEB Path traversal attempt to /etc/passwd [203.0.113.66 -> 10.10.20.15]\n  - 100110 (L10): Suricata (OpenSOC): OPENSOC WEB sqlmap scanner user-agent [203.0.113.66 -> 10.10.20.15]\n  - 100111 (L12): Suricata (OpenSOC): C2 activity - OPENSOC C2 DNS lookup of known DEMO-SPIDER C2 domain [10.10.30.22 -> 10.10.0.53]\n  - 100111 (L12): Suricata (OpenSOC): C2 activity - OPENSOC C2 Outbound session to DEMO-SPIDER C2 IP [10.10.30.22 -> 203.0.113.66]\n  - 100120 (L13): SSH: SUCCESSFUL login as alice from known malicious IP 203.0.113.66",
+    "severity_id": 4,
+    "case_tags": "opensoc,auto,DEMO-SPIDER",
+    "iocs": [
+      {
+        "ioc_value": "203.0.113.66",
+        "ioc_type_id": 79,
+        "ioc_tlp_id": 2,
+        "ioc_description": "MISP: DEMO-SPIDER C2 infrastructure (fictional training data)",
+        "ioc_tags": "DEMO-SPIDER"
+      },
+      {
+        "ioc_value": "update.evil-c2.example",
+        "ioc_type_id": 20,
+        "ioc_tlp_id": 2,
+        "ioc_description": "Related C2 domain",
+        "ioc_tags": "DEMO-SPIDER"
+      }
+    ],
+    "status": "dry-run"
+  }
+]

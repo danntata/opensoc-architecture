@@ -1,0 +1,17 @@
+<!--
+  OpenSOC: Zeek JSON over syslog.
+  The NSM sensor ships each Zeek log with rsyslog imfile, tagging lines with
+  the log type as the program name (zeek-conn, zeek-dns, zeek-http ...):
+    Dec  9 10:00:01 nsm-sensor zeek-dns: {"ts":"...","id.orig_h":"10.10.30.22",...}
+  The parent decoder claims the zeek-* program names; the child hands the JSON
+  payload to Wazuh's JSON plugin so every Zeek field becomes a dynamic field.
+-->
+<decoder name="zeek">
+  <program_name>^zeek-</program_name>
+</decoder>
+
+<decoder name="zeek-json">
+  <parent>zeek</parent>
+  <prematch>^{</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

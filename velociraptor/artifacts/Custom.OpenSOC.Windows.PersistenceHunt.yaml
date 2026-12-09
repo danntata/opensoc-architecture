@@ -1,0 +1,42 @@
+name: Custom.OpenSOC.Windows.PersistenceHunt
+author: OpenSOC lab
+description: |
+  Hunts common Windows persistence locations (ATT&CK T1547.001 Run keys,
+  T1053.005 scheduled tasks) and flags entries that point to user-writable or
+  temp paths, the pattern used by commodity loaders and the DEMO-SPIDER scenario.
+
+type: CLIENT
+
+parameters:
+  - name: RunKeyGlobs
+    type: csv
+    default: |
+      Glob
+      HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\*
+      HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce\*
+      HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run\*
+      HKEY_USERS\*\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\*
+      HKEY_USERS\*\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce\*
+  - name: SuspiciousPathRegex
+    default: (?i)(\AppData\|\Temp\|\Users\Public\|\ProgramData\[^\]+\.exe|powershell.+-enc)
+
+precondition: SELECT OS FROM info() WHERE OS = 'windows'
+
+sources:
+  - name: RunKeys
+    query: |
+      SELECT Key.OSPath AS KeyPath,
+             Key.Mtime AS Modified,
+             Data.value AS Command,
+             Data.value =~ SuspiciousPathRegex AS Suspicious
+      FROM foreach(row=RunKeyGlobs,
+                   query={ SELECT * FROM glob(globs=Glob, accessor='registry') })
+      WHERE NOT Key.IsDir
+
+  - name: ScheduledTasks
+    query: |
+      SELECT OSPath, Mtime AS Modified,
+             parse_xml(file=OSPath).Task.Actions.Exec.Command AS Command,
+             parse_xml(file=OSPath).Task.Actions.Exec.Command =~ SuspiciousPathRegex AS Suspicious
+      FROM glob(globs='C:/Windows/System32/Tasks/**')
+      WHERE NOT IsDir AND Mtime > now() - 30 * 86400

@@ -1,0 +1,21 @@
+{
+  "Event": {
+    "info": "DEMO-SPIDER C2 infrastructure (fictional training data)",
+    "threat_level_id": "1",
+    "analysis": "2",
+    "distribution": "0",
+    "date": "2026-12-01",
+    "Tag": [
+      {"name": "misp-galaxy:threat-actor=\"DEMO-SPIDER\""},
+      {"name": "misp-galaxy:mitre-attack-pattern=\"Application Layer Protocol - T1071\""},
+      {"name": "tlp:amber"}
+    ],
+    "Attribute": [
+      {"type": "ip-dst", "category": "Network activity", "value": "203.0.113.66", "to_ids": true, "comment": "C2 server / initial access source"},
+      {"type": "ip-dst", "category": "Network activity", "value": "203.0.113.77", "to_ids": true, "comment": "Scanning node"},
+      {"type": "domain", "category": "Network activity", "value": "update.evil-c2.example", "to_ids": true, "comment": "C2 domain"},
+      {"type": "domain", "category": "Network activity", "value": "cdn.evil-c2.example", "to_ids": true, "comment": "Staging domain"},
+      {"type": "user-agent", "category": "Network activity", "value": "sqlmap", "to_ids": false, "comment": "Tooling observed"}
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+# Grafana -> Wazuh indexer (OpenSearch) via the official OpenSearch datasource plugin
+# (GF_INSTALL_PLUGINS=grafana-opensearch-datasource).
+apiVersion: 1
+datasources:
+  - name: Wazuh Alerts
+    uid: wazuh-alerts
+    type: grafana-opensearch-datasource
+    access: proxy
+    url: https://wazuh.indexer:9200
+    basicAuth: true
+    basicAuthUser: ${WAZUH_INDEXER_READONLY_USER}
+    secureJsonData:
+      basicAuthPassword: ${WAZUH_INDEXER_READONLY_PASSWORD}
+    jsonData:
+      database: "wazuh-alerts-4.x-*"
+      timeField: "timestamp"
+      flavor: opensearch
+      version: "2.19.0"
+      tlsAuthWithCACert: true
+    editable: false

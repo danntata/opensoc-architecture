@@ -1,0 +1,4 @@
+Dec  9 10:03:10 bastion sshd[2410]: Failed password for alice from 203.0.113.66 port 51120 ssh2
+Dec  9 10:03:14 bastion sshd[2411]: Failed password for alice from 203.0.113.66 port 51121 ssh2
+Dec  9 10:03:19 bastion sshd[2412]: Accepted password for alice from 203.0.113.66 port 51122 ssh2
+Dec  9 10:04:02 bastion sshd[2501]: Accepted publickey for deploy from 10.10.0.10 port 40022 ssh2

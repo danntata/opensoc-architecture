@@ -1,0 +1,12 @@
+{
+  "name": "DEMO-SPIDER",
+  "description": "Fictional financially-motivated actor used for OpenSOC training scenarios. Targets payment web apps via path traversal and SQL injection, then deploys HTTPS C2.",
+  "meta": {
+    "country": "N/A (fictional)",
+    "motive": ["Financial gain"],
+    "target-category": ["Financial services", "E-commerce"],
+    "refs": ["https://attack.mitre.org/techniques/T1190/", "https://attack.mitre.org/techniques/T1071/"]
+  },
+  "type": "threat-actor",
+  "value": "DEMO-SPIDER"
+}

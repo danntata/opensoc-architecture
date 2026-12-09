@@ -1,0 +1,53 @@
+name: detection-pipeline
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    name: Unit tests, lint, artifact verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests (playbook, MISP integration, parsers, dashboard)
+        run: pytest -q
+      - name: Validate Wazuh XML
+        run: |
+          for f in wazuh/rules/*.xml wazuh/decoders/*.xml; do
+            python -c "import sys,xml.dom.minidom as m; m.parseString('<root>'+open(sys.argv[1]).read()+'</root>')" "$f"
+          done
+      - name: Verify Velociraptor artifacts with the real binary
+        run: |
+          curl -sSL -o v.gz https://github.com/Velocidex/velociraptor/releases/download/v0.77.4/velociraptor-v0.77.4-linux-amd64-musl.gz
+          gunzip v.gz && chmod +x v
+          ./v artifacts verify velociraptor/artifacts/*.yaml
+
+  pipeline:
+    name: End-to-end detection pipeline
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: PCAP -> Suricata + Zeek -> Wazuh -> SOAR
+        run: bash scripts/run-pipeline.sh
+      - name: Publish detection report to job summary
+        if: always()
+        run: cat evidence/pipeline-run/detection-report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@6f51ac03b9356f520e9adb1b1b7802705f340c2b # v4.5.0
+        if: always()
+        with:
+          name: detection-evidence
+          path: evidence/pipeline-run/

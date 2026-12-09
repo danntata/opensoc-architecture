@@ -1,0 +1,45 @@
+name: Custom.OpenSOC.Linux.RecentPersistence
+author: OpenSOC lab
+description: |
+  Finds files modified in the last N days in Linux persistence locations
+  (cron, systemd units, shell profiles, SSH authorized_keys; ATT&CK T1053.003,
+  T1543.002, T1546.004, T1098.004) plus executables dropped in /tmp and /dev/shm.
+
+type: CLIENT
+
+parameters:
+  - name: Days
+    type: int
+    default: "7"
+  - name: PersistenceGlobs
+    type: csv
+    default: |
+      Glob
+      /etc/cron*/**
+      /var/spool/cron/**
+      /etc/systemd/system/**
+      /usr/lib/systemd/system/*.service
+      /etc/profile.d/*
+      /home/*/.bashrc
+      /root/.bashrc
+      /home/*/.ssh/authorized_keys
+      /root/.ssh/authorized_keys
+
+precondition: SELECT OS FROM info() WHERE OS = 'linux'
+
+sources:
+  - name: ModifiedPersistence
+    query: |
+      LET cutoff = now() - Days * 86400
+      SELECT OSPath, Size, Mtime, Mode.String AS Mode,
+             hash(path=OSPath).SHA256 AS SHA256
+      FROM foreach(row=PersistenceGlobs,
+                   query={ SELECT * FROM glob(globs=Glob) })
+      WHERE NOT IsDir AND Mtime.Unix > cutoff
+
+  - name: TempExecutables
+    query: |
+      SELECT OSPath, Size, Mtime, Mode.String AS Mode,
+             hash(path=OSPath).SHA256 AS SHA256
+      FROM glob(globs=['/tmp/**', '/dev/shm/**', '/var/tmp/**'])
+      WHERE NOT IsDir AND Mode.String =~ 'x'

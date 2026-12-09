@@ -1,0 +1,10 @@
+{
+  "alerts_in": 45,
+  "triaged_level_10_plus": 12,
+  "below_threshold": 33,
+  "no_intel_match": 0,
+  "ips_blocked": [
+    "203.0.113.66"
+  ],
+  "cases_opened": 1
+}

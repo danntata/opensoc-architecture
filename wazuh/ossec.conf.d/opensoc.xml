@@ -1,0 +1,37 @@
+<!-- Snippets to merge into /var/ossec/etc/ossec.conf on the Wazuh manager. -->
+<ossec_config>
+
+  <!-- Threat-intel CDB lists used by rules 100101-100121 -->
+  <ruleset>
+    <list>etc/lists/malicious-ips</list>
+    <list>etc/lists/malicious-domains</list>
+  </ruleset>
+
+  <!-- Suricata EVE (native JSON) and Zeek (syslog via rsyslog imfile, tagged zeek-<log>) -->
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/log/suricata/eve.json</location>
+  </localfile>
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/zeek/zeek.syslog</location>
+  </localfile>
+
+  <!-- MISP enrichment for anything level 8+ that carries network observables -->
+  <integration>
+    <name>custom-misp.py</name>
+    <hook_url>https://misp.opensoc.lab</hook_url>
+    <api_key>REPLACE_WITH_MISP_AUTOMATION_KEY</api_key>
+    <level>8</level>
+    <alert_format>json</alert_format>
+  </integration>
+
+  <!-- SOAR trigger: level 10+ alerts go to the Shuffle webhook (playbook entry point) -->
+  <integration>
+    <name>shuffle</name>
+    <hook_url>https://shuffle.opensoc.lab/api/v1/hooks/REPLACE_WITH_WEBHOOK_ID</hook_url>
+    <level>10</level>
+    <alert_format>json</alert_format>
+  </integration>
+
+</ossec_config>
